@@ -1,131 +1,534 @@
 ---
-import '../styles/global.css'
-import { client } from '../client.config.js'
-const { title, description } = Astro.props
-const fullTitle = `${title} | ${client.name}`
-const metaDesc = description || client.tagline
-const currentPath = Astro.url.pathname
-const primary = client.primaryColor || '#2d5a3d'
+import "../styles/global.css";
+import { client } from "../client.config.js";
+const { title, description } = Astro.props;
+const fullTitle = `${title} | ${client.name}`;
+const metaDesc = description || client.tagline;
+const currentPath = Astro.url.pathname;
+const primary = client.primaryColor || "#2d5a3d";
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{fullTitle}</title>
-  <meta name="description" content={metaDesc} />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <style set:html={`
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDesc} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style
+      set:html={`
     :root {
       --primary: ${primary};
       --primary-light: ${primary}22;
+      --font-main: system-ui, -apple-system, sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, sans-serif; color: #111; background: #fff; }
-    a { text-decoration: none; }
+    body { font-family: var(--font-main); color: #111; background: #fff; overflow-x: hidden; }
+    a { text-decoration: none; transition: all 0.2s; }
     img { max-width: 100%; height: auto; }
-    .nav-link { color: #4b5563; font-weight: 500; font-size: 0.9rem; transition: color 0.15s; }
-    .nav-link:hover, .nav-link.active { color: ${primary}; }
-    .btn-primary { background: ${primary}; color: #fff; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 600; font-size: 0.875rem; display: inline-block; border: none; cursor: pointer; }
-    .btn-outline { border: 2px solid ${primary}; color: ${primary}; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 600; font-size: 0.875rem; display: inline-block; background: transparent; cursor: pointer; }
-    .btn-outline:hover { background: ${primary}; color: #fff; }
-    .section { padding: 4rem 1.5rem; }
-    .section-light { padding: 4rem 1.5rem; background: ${primary}22; }
-    .container { max-width: 1200px; margin: 0 auto; }
-    .section-title { font-size: 2rem; font-weight: 700; margin-bottom: 1rem; }
-    .section-subtitle { color: #6b7280; max-width: 600px; margin: 0 auto 2.5rem; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
-    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.5rem; transition: box-shadow 0.15s; }
-    .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-    .badge { background: ${primary}22; color: ${primary}; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 500; display: inline-block; }
-    .text-center { text-align: center; }
-    .text-primary { color: ${primary}; }
-    .bg-primary { background: ${primary}; color: #fff; }
-    .hero { padding: 5rem 1.5rem; background: linear-gradient(135deg, ${primary}15 0%, #fff 70%); }
-    @media (max-width: 768px) {
-      .section, .section-light, .hero { padding: 2.5rem 1rem; }
-      .section-title { font-size: 1.5rem; }
+    
+    /* Header */
+    .header-wrapper {
+      position: fixed;
+      top: 20px;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 0 1.5rem;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .header-wrapper.scrolled {
+      top: 0;
+      padding: 0;
+    }
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 100px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem 0 2.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .header-wrapper.scrolled .header-container {
+      max-width: 100%;
+      border-radius: 0;
+      height: 70px;
+      padding: 0 4rem;
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #111;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .logo-icon {
+      color: var(--primary);
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+    .nav-link {
+      color: #111;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .nav-link:hover { color: var(--primary); }
+    
+    .call-now-box {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0 0.5rem 1.5rem;
+      border-left: 1px solid #eee;
+      margin-left: 1.5rem;
+    }
+    .call-icon {
+      width: 44px;
+      height: 44px;
+      background: #f3f4f6;
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+    .call-icon:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+    .call-text {
+      display: flex;
+      flex-direction: column;
+    }
+    .call-label {
+      font-size: 0.65rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 800;
+    }
+    .call-number {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #111;
+    }
+
+    /* Utilities */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .btn-primary { 
+      background: var(--primary); 
+      color: #fff; 
+      padding: 1rem 2rem; 
+      border-radius: 12px; 
+      font-weight: 800; 
+      font-size: 1rem; 
+      display: inline-flex; 
+      align-items: center;
+      gap: 0.75rem;
+      border: none; 
+      cursor: pointer; 
+      transition: all 0.3s;
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+    
+    .mobile-only { display: none !important; }
+    
+    @media (max-width: 1024px) {
+      .nav-links { display: none; }
+      .header-container { height: 70px; padding: 0 1rem 0 1.5rem; border-radius: 20px; width: 95%; }
+      .header-wrapper { top: 10px; }
       .desktop-only { display: none !important; }
+      .mobile-only { display: block !important; }
     }
-    @media (min-width: 769px) {
-      .mobile-only { display: none !important; }
-      #mobile-nav { display: none !important; }
-    }
-  `}></style>
-</head>
-<body style="min-height:100vh; display:flex; flex-direction:column">
+  `}
+    ></style>
+  </head>
+  <body style="min-height:100vh; display:flex; flex-direction:column">
+    <header class="header-wrapper">
+      <div class="header-container">
+        <a href="/" class="logo">
+          <svg
+            class="logo-icon"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <path d="M12,2L4.5,20.29L5.21,21L12,18L18.79,21L19.5,20.29L12,2Z"
+            ></path>
+          </svg>
+          <span style="letter-spacing:-0.02em"
+            >{client.name.split(" ")[0]}<span
+              style="font-weight:600; color:#444"
+              >{client.name.split(" ").slice(1).join("")}</span
+            ></span
+          >
+        </a>
 
-  <header style="position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e5e7eb;box-shadow:0 1px 4px rgba(0,0,0,0.05)">
-    <div class="container" style="display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 1.5rem">
-      <a href="/" style={`color:${primary};font-weight:800;font-size:1.15rem`}>{client.name}</a>
-      <nav class="desktop-only" style="display:flex;gap:1.75rem;align-items:center">
-        <a href="/" class={`nav-link${currentPath==='/'?' active':''}`}>Home</a>
-        <a href="/services" class={`nav-link${currentPath==='/services'?' active':''}`}>Services</a>
-        <a href="/about" class={`nav-link${currentPath==='/about'?' active':''}`}>About</a>
-        <a href="/gallery" class={`nav-link${currentPath==='/gallery'?' active':''}`}>Gallery</a>
-        <a href="/testimonials" class={`nav-link${currentPath==='/testimonials'?' active':''}`}>Reviews</a>
-        <a href="/blog" class={`nav-link${currentPath==='/blog'?' active':''}`}>Blog</a>
-        <a href="/contact" class={`nav-link${currentPath==='/contact'?' active':''}`}>Contact</a>
-        <a href="/contact" class="btn-primary">Get Free Quote</a>
-      </nav>
-      <button id="menu-btn" class="mobile-only" style="background:none;border:none;cursor:pointer;padding:0.5rem">
-        <svg width="24" height="24" fill="none" stroke="#374151" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <nav class="nav-links">
+          <a href="/" class="nav-link">Home</a>
+          <a href="/services" class="nav-link">Services</a>
+          <a href="/about" class="nav-link">About</a>
+          <a href="/gallery" class="nav-link">Gallery</a>
+          <a href="/testimonials" class="nav-link">Reviews</a>
+          <a href="/blog" class="nav-link">Blog</a>
+          <a href="/contact" class="nav-link">Contact</a>
+        </nav>
+
+        <div style="display:flex; align-items:center">
+          <div class="call-now-box desktop-only">
+            <div class="call-icon">
+              <svg
+                width="18"
+                height="18"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                ><path
+                  d="M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"
+                ></path></svg
+              >
+            </div>
+            <div class="call-text">
+              <span class="call-label">Call Now</span>
+              <a href={`tel:${client.phone}`} class="call-number"
+                >{client.phone}</a
+              >
+            </div>
+          </div>
+          <button
+            id="menu-btn"
+            class="mobile-only"
+            style="background:none;border:none;cursor:pointer;padding:0.5rem;margin-left:1rem"
+          >
+            <svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="#111"
+              viewBox="0 0 24 24"
+              ><path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"></path></svg
+            >
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobile-nav"
+        style="display:none;flex-direction:column;padding:1.5rem;gap:1rem;background:#fff;border-radius:20px;margin-top:10px;box-shadow:0 10px 30px rgba(0,0,0,0.1)"
+      >
+        <a href="/" class="nav-link">Home</a>
+        <a href="/services" class="nav-link">Services</a>
+        <a href="/about" class="nav-link">About</a>
+        <a href="/gallery" class="nav-link">Gallery</a>
+        <a href="/testimonials" class="nav-link">Reviews</a>
+        <a href="/blog" class="nav-link">Blog</a>
+        <a href="/contact" class="nav-link">Contact</a>
+        <a href="/contact" class="btn-primary" style="justify-content:center"
+          >Get Free Quote</a
+        >
+      </div>
+    </header>
+
+    <main style="flex:1"><slot /></main>
+
+    <footer
+      style="background: #080a08; color: #fff; padding: 6rem 1.5rem 3rem;"
+    >
+      <div class="container">
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4rem; margin-bottom: 5rem;"
+        >
+          <!-- Column 1: Info & Newsletter -->
+          <div style="max-width: 350px;">
+            <div
+              style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;"
+            >
+              <div style="color: var(--primary);">
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  ><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"
+                  ></path></svg
+                >
+              </div>
+              <span
+                style="font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; color: #fff;"
+                >{client.name.split(" ")[0]}</span
+              >
+            </div>
+            <p
+              style="font-size: 0.9rem; line-height: 1.8; color: rgba(255,255,255,0.7); margin-bottom: 2rem;"
+            >
+              At {client.name} we are dedicated to providing top-quality {
+                client.industry
+              } services to keep your yard healthy, green, and beautiful.
+            </p>
+            <div style="margin-top: 1.5rem;">
+              <input
+                type="email"
+                placeholder="Your Email Address..."
+                style="width: 100%; background: #fff; border: none; padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 0.75rem; font-size: 0.9rem; color: #111;"
+              />
+              <button
+                style="width: 100%; background: var(--primary); color: #fff; border: none; padding: 1rem; border-radius: 8px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; transition: opacity 0.3s;"
+                onmouseover="this.style.opacity='0.9'"
+                onmouseout="this.style.opacity='1'"
+              >
+                Subscribe <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"><path d="M5 12h14M12 5l7 7-7 7"></path></svg
+                >
+              </button>
+            </div>
+          </div>
+
+          <!-- Column 2: Top Links -->
+          <div>
+            <h4
+              style="font-size: 1.2rem; font-weight: 800; margin-bottom: 2rem; color: #fff;"
+            >
+              Top Links
+            </h4>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              {
+                [
+                  "Home Page",
+                  "About",
+                  "Services",
+                  "Blog",
+                  "Contact",
+                  "Testimonials",
+                ].map((link) => (
+                  <a
+                    href={
+                      link.toLowerCase().includes("home")
+                        ? "/"
+                        : `/${link.toLowerCase().replace(" ", "-")}`
+                    }
+                    style="color: rgba(255,255,255,0.7); font-size: 0.95rem; text-decoration: none; transition: color 0.3s;"
+                    onmouseover="this.style.color='#fff'"
+                    onmouseout="this.style.color='rgba(255,255,255,0.7)'"
+                  >
+                    {link}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- Column 3: Our Services -->
+          <div>
+            <h4
+              style="font-size: 1.2rem; font-weight: 800; margin-bottom: 2rem; color: #fff;"
+            >
+              Our Services
+            </h4>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              {
+                client.services.slice(0, 6).map((service) => (
+                  <a
+                    href={`/services/${service.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`}
+                    style="color: rgba(255,255,255,0.7); font-size: 0.95rem; text-decoration: none; transition: color 0.3s;"
+                    onmouseover="this.style.color='#fff'"
+                    onmouseout="this.style.color='rgba(255,255,255,0.7)'"
+                  >
+                    {service}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- Column 4: Contact Us -->
+          <div>
+            <h4
+              style="font-size: 1.2rem; font-weight: 800; margin-bottom: 2rem; color: #fff;"
+            >
+              Contact Us
+            </h4>
+            <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <svg
+                  width="18"
+                  height="18"
+                  fill="var(--primary)"
+                  viewBox="0 0 24 24"
+                  ><path
+                    d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.24.2 2.45.57 3.57.12.35.03.74-.25 1.02l-2.2 2.2z"
+                  ></path></svg
+                >
+                <a
+                  href={`tel:${client.phone}`}
+                  style="color: rgba(255,255,255,0.9); font-weight: 600;"
+                  >{client.phone}</a
+                >
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <svg
+                  width="18"
+                  height="18"
+                  fill="var(--primary)"
+                  viewBox="0 0 24 24"
+                  ><path
+                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"
+                  ></path></svg
+                >
+                <span style="color: rgba(255,255,255,0.9); font-weight: 500;"
+                  >{client.address}, {client.city}</span
+                >
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <svg
+                  width="18"
+                  height="18"
+                  fill="var(--primary)"
+                  viewBox="0 0 24 24"
+                  ><path
+                    d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"
+                  ></path></svg
+                >
+                <a
+                  href={`mailto:${client.email}`}
+                  style="color: rgba(255,255,255,0.9); font-weight: 500;"
+                  >{client.email}</a
+                >
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <svg
+                  width="18"
+                  height="18"
+                  fill="var(--primary)"
+                  viewBox="0 0 24 24"
+                  ><path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"
+                  ></path></svg
+                >
+                <span style="color: rgba(255,255,255,0.9); font-weight: 500;"
+                  >{client.domain}</span
+                >
+              </div>
+              <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
+                {
+                  [
+                    {
+                      name: "linkedin",
+                      path: "M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a2.7 2.7 0 0 0-2.7-2.7c-1.2 0-2 .7-2.3 1.2v-1h-2.5v7.8h2.5v-4.1c0-.6.4-1.1 1-1.1s1 .5 1 1.1v4.1h2.5M8.1 18.5v-7.8H5.5v7.8h2.6m-1.3-8.8a1.5 1.5 0 0 0 1.5-1.5 1.5 1.5 0 0 0-1.5-1.5 1.5 1.5 0 0 0-1.5 1.5 1.5 1.5 0 0 0 1.5 1.5z",
+                    },
+                    {
+                      name: "youtube",
+                      path: "M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.57.28-1.23.07-2.48.1-3.74.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.57-.28 1.23-.07 2.48-.1 3.74-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z",
+                    },
+                    {
+                      name: "facebook",
+                      path: "M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1V12h3l-.5 3H13v6.8c4.56-.93 8-4.96 8-9.8z",
+                    },
+                    {
+                      name: "twitter",
+                      path: "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z",
+                    },
+                  ].map((s) => (
+                    <div
+                      style="width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #111; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; transition: transform 0.3s;"
+                      onmouseover="this.style.transform='translateY(-3px)'"
+                      onmouseout="this.style.transform='translateY(0)'"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d={s.path} />
+                      </svg>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div
+          style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: rgba(255,255,255,0.5);"
+        >
+          <p>Copyright @2025 {client.name}. All Rights Reserved</p>
+          <div style="display: flex; gap: 1.5rem;">
+            <a href="/terms" style="color: inherit; text-decoration: none;"
+              >Terms & Conditions</a
+            >
+            <span style="opacity: 0.3;">|</span>
+            <a href="/privacy" style="color: inherit; text-decoration: none;"
+              >Privacy Policy</a
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Back to Top -->
+      <button
+        onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+        style={`position: fixed; bottom: 30px; right: 30px; width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 99;`}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"><path d="M18 15l-6-6-6 6"></path></svg
+        >
       </button>
-    </div>
-    <div id="mobile-nav" style="display:none;flex-direction:column;padding:1rem 1.5rem;gap:0.5rem;border-top:1px solid #f3f4f6">
-      <a href="/" style="padding:0.5rem 0;color:#374151;font-weight:500;border-bottom:1px solid #f9fafb">Home</a>
-      <a href="/services" style="padding:0.5rem 0;color:#374151;font-weight:500;border-bottom:1px solid #f9fafb">Services</a>
-      <a href="/about" style="padding:0.5rem 0;color:#374151;font-weight:500;border-bottom:1px solid #f9fafb">About</a>
-      <a href="/gallery" style="padding:0.5rem 0;color:#374151;font-weight:500;border-bottom:1px solid #f9fafb">Gallery</a>
-      <a href="/testimonials" style="padding:0.5rem 0;color:#374151;font-weight:500;border-bottom:1px solid #f9fafb">Reviews</a>
-      <a href="/blog" style="padding:0.5rem 0;color:#374151;font-weight:500;border-bottom:1px solid #f9fafb">Blog</a>
-      <a href="/contact" style="padding:0.5rem 0;color:#374151;font-weight:500;border-bottom:1px solid #f9fafb">Contact</a>
-      <a href="/contact" class="btn-primary" style="margin-top:0.5rem;text-align:center">Get Free Quote</a>
-    </div>
-  </header>
+    </footer>
 
-  <main style="flex:1"><slot /></main>
+    <script is:inline>
+      // Sticky Header Scroll Logic
+      const header = document.querySelector(".header-wrapper");
+      window.addEventListener("scroll", () => {
+        if (window.scrollY > 50) {
+          header.classList.add("scrolled");
+        } else {
+          header.classList.remove("scrolled");
+        }
+      });
 
-  <footer style="background:#111827;color:#d1d5db;margin-top:4rem">
-    <div class="container" style="padding:3rem 1.5rem">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:2rem;margin-bottom:2rem">
-        <div>
-          <h3 style="color:#fff;font-weight:700;margin-bottom:0.75rem">{client.name}</h3>
-          <p style="font-size:0.875rem;color:#9ca3af;margin-bottom:0.5rem">{client.tagline}</p>
-          {client.address && <p style="font-size:0.875rem">{client.address}, {client.city}, {client.state}</p>}
-        </div>
-        <div>
-          <h4 style="color:#fff;font-weight:600;margin-bottom:0.75rem">Services</h4>
-          {client.services.slice(0,5).map((s:string) => (
-            <a href="/services" style="display:block;color:#9ca3af;font-size:0.875rem;margin-bottom:0.35rem">{s}</a>
-          ))}
-        </div>
-        <div>
-          <h4 style="color:#fff;font-weight:600;margin-bottom:0.75rem">Contact</h4>
-          {client.phone && <a href={`tel:${client.phone}`} style="display:block;color:#9ca3af;font-size:0.875rem;margin-bottom:0.35rem">{client.phone}</a>}
-          {client.email && <a href={`mailto:${client.email}`} style="display:block;color:#9ca3af;font-size:0.875rem;margin-bottom:0.75rem">{client.email}</a>}
-          <a href="/contact" class="btn-primary" style="font-size:0.875rem">Get Free Quote</a>
-        </div>
-        <div>
-          <h4 style="color:#fff;font-weight:600;margin-bottom:0.75rem">Service Areas</h4>
-          {client.serviceArea?.slice(0,5).map((a:string) => (
-            <p style="color:#9ca3af;font-size:0.875rem;margin-bottom:0.25rem">{a}</p>
-          ))}
-        </div>
-      </div>
-      <div style="border-top:1px solid #1f2937;padding-top:1.5rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;font-size:0.75rem;color:#6b7280">
-        <p>© {new Date().getFullYear()} {client.name}. All rights reserved.</p>
-        <p>Licensed & Insured | {client.city}, {client.state}</p>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    document.getElementById('menu-btn')?.addEventListener('click', () => {
-      const nav = document.getElementById('mobile-nav');
-      if (nav) nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
-    });
-  </script>
-</body>
+      // Mobile Menu Toggle
+      document.getElementById("menu-btn")?.addEventListener("click", () => {
+        const nav = document.getElementById("mobile-nav");
+        if (nav)
+          nav.style.display = nav.style.display === "flex" ? "none" : "flex";
+      });
+    </script>
+  </body>
 </html>

@@ -1,54 +1,695 @@
 ---
-import Layout from '../../layouts/Layout.astro'
-import { client } from '../../client.config.js'
+import Layout from "../../layouts/Layout.astro";
+import { client } from "../../client.config.js";
 
 export async function getStaticPaths() {
+  const fallbackPosts = [
+    {
+      title: "The Ultimate Gardening Hub – Tips, Trends & Inspiration",
+      slug: "ultimate-gardening-hub",
+      image: { url: "/images/project1.png" },
+      createdAt: "2025-09-11T10:00:00Z",
+      author: { name: "Ricky Smith", avatar: "/images/avatar1.png" },
+      comments: 2,
+      content: `
+        <p>Whether you're a seasoned gardener or just starting out, creating a beautiful outdoor space is a journey of discovery. In this guide, we'll explore the latest trends in landscaping and provide practical tips to help your garden thrive.</p>
+        <h2>Landscaping Tips for Stunning Outdoor Spaces</h2>
+        <p>First and foremost, understand your climate. Choosing plants that are native to your region not only ensures they grow better but also reduces water consumption and maintenance.</p>
+        <ul>
+          <li><strong>Work with Your Climate:</strong> Choose plants that are well-suited to your local weather and soil conditions.</li>
+          <li><strong>Layer Your Planting for Depth:</strong> Create a visually dynamic garden by using plants of various heights and textures.</li>
+        </ul>
+        <p>Gardening is not just about aesthetics; it's about creating a habitat for local wildlife and a sanctuary for yourself.</p>
+      `,
+    },
+    {
+      title: "The Green Life: Landscaping Tips & Gardening Secrets",
+      slug: "green-life-tips",
+      image: { url: "/images/gallery_landscape_1.png" },
+      createdAt: "2025-09-12T10:00:00Z",
+      author: { name: "Kurt Bates", avatar: "/images/avatar2.png" },
+      comments: 3,
+      content: `
+        <p>Living a "green life" starts in your own backyard. Sustainable landscaping is more than a trend; it's a commitment to the environment that pays off in beauty and resilience.</p>
+        <h2>The Secret to a Vibrant Garden</h2>
+        <p>The foundation of any great garden is the soil. Investing time in composting and natural fertilization will reward you with lush, healthy growth that lasts for years.</p>
+        <blockquote>"A garden is a grand teacher. It teaches patience and careful watchfulness; it teaches industry and thrift; above all it teaches entire trust." — Gertrude Jekyll</blockquote>
+        <p>Transform your outdoor space with expert tips that focus on water conservation and organic pest control. Your garden—and the planet—will thank you.</p>
+      `,
+    },
+    {
+      title: "Digging Deeper: Gardening Myths Busted & Facts Uncovered",
+      slug: "gardening-myths",
+      image: { url: "/images/service_garden.png" },
+      createdAt: "2025-09-14T10:00:00Z",
+      author: { name: "Jerry Helfer", avatar: "/images/avatar1.png" },
+      comments: 1,
+      content: `
+        <p>There are many myths in the world of gardening that can lead to more work and less success. Today, we're debunking some of the most common misconceptions to help you garden smarter.</p>
+        <h2>Debunking Common Gardening Myths</h2>
+        <p>One common myth is that you should always prune trees in the winter. While this is true for many species, some are better pruned in late spring or summer to avoid disease and promote better flowering.</p>
+        <p>Another myth is that organic gardening is harder than traditional gardening. In fact, by working with nature rather than against it, organic methods can often lead to a more self-sustaining and easier-to-manage garden over time.</p>
+      `,
+    },
+    {
+      title: "Why Fertilization Is the Secret to a Lush Lawn",
+      slug: "fertilization-secret",
+      image: { url: "/images/service_lawn.png" },
+      createdAt: "2025-09-11T10:00:00Z",
+      author: { name: "Ricky Smith", avatar: "/images/avatar1.png" },
+      comments: 4,
+      content: `
+        <p>A lush, green lawn is the dream of every homeowner. The secret? Proper fertilization. It's not just about applying chemicals; it's about providing the right nutrients at the right time.</p>
+        <h2>The Science of a Healthy Lawn</h2>
+        <p>Nitrogen, phosphorus, and potassium are the three primary nutrients your grass needs. Understanding the balance and timing of these applications is key to preventing weeds and promoting a deep, healthy root system.</p>
+        <p>We recommend a seasonal fertilization schedule tailored to your specific grass type and local soil conditions for the best results.</p>
+      `,
+    },
+  ];
+
+  let dynamicPosts = [];
   try {
     const res = await fetch(
-      `${client.cmsUrl}/api/blog?where[tenant.slug][equals]=${client.tenantSlug}&limit=100`
-    )
-    const data = await res.json()
-    return (data.docs || []).map((post: any) => ({
-      params: { slug: post.slug },
-      props: { post },
-    }))
-  } catch {
-    return []
-  }
+      `${client.cmsUrl}/api/blog?where[tenant.slug][equals]=${client.tenantSlug}&limit=100`,
+    );
+    const data = await res.json();
+    dynamicPosts = data.docs || [];
+  } catch {}
+
+  const allPosts = [...dynamicPosts, ...fallbackPosts];
+
+  return allPosts.map((post: any) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      allPosts: allPosts.filter((p) => p.slug !== post.slug).slice(0, 2),
+    },
+  }));
 }
 
-const { post } = Astro.props
-const primary = client.primaryColor || '#2d5a3d'
+const { post, allPosts } = Astro.props;
+const primary = client.primaryColor || "#2d5a3d";
 ---
 
-<Layout title={post?.title || 'Blog Post'}>
-
-  <section style={`padding:4rem 1.5rem;background:${primary}12`}>
-    <div style="max-width:800px;margin:0 auto">
-      <a href="/blog" style={`color:${primary};font-size:0.9rem;font-weight:500`}>← Back to Blog</a>
-      <h1 style="font-size:2.25rem;font-weight:800;margin:1rem 0 0.5rem;line-height:1.25">{post?.title || 'Blog Post'}</h1>
-      {post?.createdAt && (
-        <p style="color:#6b7280;font-size:0.875rem">
-          {new Date(post.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-        </p>
-      )}
-    </div>
-  </section>
-
-  <section style="padding:3rem 1.5rem">
-    <div style="max-width:800px;margin:0 auto">
-      {post?.image?.url && (
-        <div style="border-radius:12px;overflow:hidden;margin-bottom:2rem;aspect-ratio:16/9">
-          <img src={post.image.url} alt={post.title} style="width:100%;height:100%;object-fit:cover" />
-        </div>
-      )}
-      <div style="font-size:1.05rem;line-height:1.8;color:#374151" set:html={post?.content || '<p>Content coming soon.</p>'} />
-      <div style={`margin-top:3rem;padding:1.5rem;border-radius:12px;background:${primary}12`}>
-        <h3 style="font-weight:700;margin-bottom:0.5rem">Ready to get started?</h3>
-        <p style="color:#4b5563;margin-bottom:1rem">Contact {client.name} for a free, no-obligation estimate.</p>
-        <a href="/contact" style={`background:${primary};color:#fff;padding:0.6rem 1.5rem;border-radius:8px;font-weight:600`}>Get Free Quote</a>
+<Layout title={post?.title || "Blog Post"} description={post?.title}>
+  <!-- Editorial Hero Section -->
+  <section class="post-hero">
+    <div class="container">
+      <div class="hero-content">
+        <nav class="breadcrumb">
+          <a href="/">Home</a>
+          <span class="sep">></span>
+          <a href="/blog">Blog</a>
+          <span class="sep">></span>
+          <span>Blog Details</span>
+        </nav>
+        <h1>{post.title}</h1>
       </div>
     </div>
   </section>
 
+  <!-- Main Content Area -->
+  <article class="post-container">
+    <div class="container">
+      <!-- Featured Image -->
+      <div class="featured-image">
+        <img
+          src={post.image?.url || "/images/blog_hero.png"}
+          alt={post.title}
+        />
+      </div>
+
+      <div class="post-layout">
+        <!-- Post Body -->
+        <div class="post-body">
+          <div class="post-meta">
+            <div class="meta-item author">
+              <img
+                src={post.author?.avatar || "/images/avatar1.png"}
+                alt={post.author?.name}
+              />
+              <span>By {post.author?.name || "Admin"}</span>
+            </div>
+            <div class="meta-item date">
+              <span class="icon">📅</span>
+              {
+                new Date(post.createdAt).toLocaleDateString("en-US", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })
+              }
+            </div>
+            <div class="meta-item comments">
+              <span class="icon">💬</span>
+              {post.comments || 0} Comments
+            </div>
+          </div>
+
+          <div class="content-rich-text" set:html={post.content} />
+
+          <!-- Post Footer / Tags -->
+          <div class="post-tags-share">
+            <div class="tags">
+              <span class="tag-label">Our Tags:</span>
+              <span class="tag">Garden</span>
+              <span class="tag">Lawn</span>
+              <span class="tag">Landscaping</span>
+            </div>
+            <div class="share">
+              <span class="share-label">Share:</span>
+              <div class="share-icons">
+                <span class="share-icon">f</span>
+                <span class="share-icon">t</span>
+                <span class="share-icon">in</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comments Section -->
+          <div class="comments-section">
+            <h3 class="section-title">Blog Comments ({post.comments || 0})</h3>
+
+            <div class="comment-list">
+              <div class="comment-item">
+                <div class="comment-avatar">
+                  <img src="/images/avatar1.png" alt="User" />
+                </div>
+                <div class="comment-body">
+                  <div class="comment-header">
+                    <h4>Alexander Blackwell</h4>
+                    <span class="comment-date">February 8, 2024</span>
+                    <button class="reply-btn">Reply</button>
+                  </div>
+                  <p>
+                    Great tips! We've been looking to revamp our backyard and
+                    this was just the inspiration we needed.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Comment Form -->
+            <div class="comment-form-container">
+              <h3>Leave a Reply</h3>
+              <p>
+                Your email address will not be published. Required fields are
+                marked *
+              </p>
+
+              <form class="comment-form">
+                <div class="form-grid">
+                  <input type="text" placeholder="First Name*" required />
+                  <input type="text" placeholder="Last Name*" required />
+                  <input type="email" placeholder="Email*" required />
+                  <input type="tel" placeholder="Phone" />
+                </div>
+                <select>
+                  <option disabled selected>Subject</option>
+                  <option>Garden Design</option>
+                  <option>Lawn Maintenance</option>
+                  <option>Other</option>
+                </select>
+                <textarea placeholder="Message" rows="5"></textarea>
+                <button type="submit" class="submit-btn"
+                  >SEND NOW <span>→</span></button
+                >
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- More Blog Section -->
+  <section class="more-blog">
+    <div class="container">
+      <div class="section-header">
+        <h2>More Blog</h2>
+      </div>
+      <div class="blog-grid">
+        {
+          allPosts.map((p: any) => (
+            <div class="blog-card">
+              <div class="card-image-wrapper">
+                <img src={p.image?.url} alt={p.title} />
+                <div class="date-badge">
+                  {new Date(p.createdAt).toLocaleDateString("en-US", {
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </div>
+              </div>
+              <div class="card-content">
+                <div class="meta">
+                  <img src={p.author?.avatar} alt={p.author?.name} />
+                  <span>{p.author?.name}</span>
+                  <span class="sep">|</span>
+                  <span>{p.comments} Comments</span>
+                </div>
+                <h3 class="card-title">
+                  <a href={`/blog/${p.slug}`}>{p.title}</a>
+                </h3>
+                <a href={`/blog/${p.slug}`} class="learn-more">
+                  LEARN MORE →
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <style define:vars={{ primary }}>
+    .post-hero {
+      position: relative;
+      height: 40vh;
+      min-height: 350px;
+      display: flex;
+      align-items: center;
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+        url("/images/project1.png");
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      padding-top: 80px;
+    }
+
+    .hero-content h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-top: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .breadcrumb a {
+      color: #fff;
+      text-decoration: none;
+      opacity: 0.8;
+      transition: opacity 0.3s;
+    }
+
+    .breadcrumb a:hover {
+      opacity: 1;
+    }
+    .breadcrumb .sep {
+      opacity: 0.5;
+    }
+
+    .post-container {
+      padding: 6rem 0;
+      background: #fff;
+    }
+
+    .featured-image {
+      max-width: 1000px;
+      margin: 0 auto 4rem;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1);
+    }
+
+    .featured-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .post-layout {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid #f1f5f9;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #64748b;
+    }
+
+    .meta-item.author {
+      color: #111;
+    }
+    .meta-item.author img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .meta-item .icon {
+      font-size: 1.1rem;
+    }
+
+    .content-rich-text {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      color: #334155;
+    }
+
+    .content-rich-text h2 {
+      font-size: 2.25rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 3.5rem 0 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .content-rich-text p {
+      margin-bottom: 2rem;
+    }
+
+    .content-rich-text blockquote {
+      margin: 3rem 0;
+      padding: 3rem;
+      background: #f8fafc;
+      border-radius: 24px;
+      font-size: 1.5rem;
+      font-style: italic;
+      color: var(--primary);
+      font-weight: 600;
+      line-height: 1.5;
+      text-align: center;
+      position: relative;
+    }
+
+    .content-rich-text blockquote::before {
+      content: '"';
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8rem;
+      opacity: 0.1;
+      font-family: serif;
+    }
+
+    .content-rich-text ul {
+      margin-bottom: 2rem;
+      padding-left: 1.5rem;
+    }
+
+    .content-rich-text li {
+      margin-bottom: 1rem;
+      position: relative;
+      list-style: none;
+      padding-left: 2rem;
+    }
+
+    .content-rich-text li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    .post-tags-share {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5rem;
+      padding: 2rem 0;
+      border-top: 1px solid #f1f5f9;
+      border-bottom: 1px solid #f1f5f9;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .tag-label,
+    .share-label {
+      font-weight: 900;
+      font-size: 1rem;
+      color: #0f172a;
+      margin-right: 1rem;
+    }
+    .tag {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      background: #f1f5f9;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #64748b;
+      margin-right: 0.5rem;
+    }
+
+    .share-icons {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .share-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .share-icon:hover {
+      background: var(--primary);
+      color: #fff;
+      transform: translateY(-3px);
+    }
+
+    /* Comments */
+    .comments-section {
+      margin-top: 6rem;
+    }
+    .section-title {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 3rem;
+      color: #0f172a;
+    }
+
+    .comment-item {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+    .comment-avatar img {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .comment-body {
+      flex: 1;
+      padding: 2.5rem;
+      background: #f8fafc;
+      border-radius: 20px;
+    }
+    .comment-header {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .comment-header h4 {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .comment-date {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+    .reply-btn {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Form */
+    .comment-form-container {
+      margin-top: 6rem;
+      padding: 4rem;
+      background: #f8fafc;
+      border-radius: 30px;
+    }
+    .comment-form-container h3 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 1rem;
+      color: #0f172a;
+    }
+    .comment-form-container p {
+      color: #64748b;
+      margin-bottom: 3rem;
+      font-weight: 500;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .comment-form input,
+    .comment-form select,
+    .comment-form textarea {
+      width: 100%;
+      padding: 1.25rem;
+      border: none;
+      border-radius: 12px;
+      background: #fff;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #111;
+    }
+    .comment-form select {
+      margin-bottom: 1.5rem;
+    }
+    .comment-form textarea {
+      margin-bottom: 2rem;
+    }
+
+    .submit-btn {
+      padding: 1.25rem 2.5rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .submit-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    /* More Blog */
+    .more-blog {
+      padding: 8rem 0;
+      background: #fff;
+      border-top: 1px solid #f1f5f9;
+    }
+    .more-blog .section-header {
+      text-align: center;
+      margin-bottom: 5rem;
+    }
+    .more-blog .section-header h2 {
+      font-size: 3rem;
+      font-weight: 900;
+    }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3rem;
+    }
+    .blog-card {
+      border-radius: 24px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.05);
+    }
+    .card-image-wrapper {
+      position: relative;
+      height: 300px;
+    }
+    .card-image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .date-badge {
+      position: absolute;
+      top: 1.5rem;
+      left: 1.5rem;
+      background: #fff;
+      padding: 0.6rem 1.2rem;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 0.8rem;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-content {
+      padding: 2.5rem;
+    }
+    .card-content .meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 1.5rem;
+    }
+    .card-content .meta img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+    }
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 2rem;
+    }
+    .card-title a {
+      color: #111;
+      text-decoration: none;
+    }
+    .learn-more {
+      font-weight: 900;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 992px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .blog-grid {
+        grid-template-columns: 1fr;
+      }
+      .post-meta {
+        gap: 1.5rem;
+      }
+    }
+  </style>
 </Layout>

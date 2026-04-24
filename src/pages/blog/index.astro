@@ -1,55 +1,534 @@
 ---
-import Layout from '../../layouts/Layout.astro'
-import { client } from '../../client.config.js'
+import Layout from "../../layouts/Layout.astro";
+import { client } from "../../client.config.js";
 
-let posts = []
+let posts = [];
 try {
-  const res = await fetch(`${client.cmsUrl}/api/blog?where[tenant.slug][equals]=${client.tenantSlug}&limit=20&sort=-createdAt`)
-  posts = (await res.json()).docs || []
+  const res = await fetch(
+    `${client.cmsUrl}/api/blog?where[tenant.slug][equals]=${client.tenantSlug}&limit=20&sort=-createdAt`,
+  );
+  posts = (await res.json()).docs || [];
 } catch {}
 
-const primary = client.primaryColor || '#2d5a3d'
+const primary = client.primaryColor || "#2d5a3d";
+
+// Fallback high-end blog posts for demonstration
+const fallbackPosts = [
+  {
+    title: "The Ultimate Gardening Hub – Tips, Trends & Inspiration",
+    slug: "ultimate-gardening-hub",
+    image: { url: "/images/project1.png" },
+    createdAt: "2025-09-11T10:00:00Z",
+    author: { name: "Ricky Smith", avatar: "/images/avatar1.png" },
+    comments: 0,
+  },
+  {
+    title: "The Green Life: Landscaping Tips & Gardening Secrets",
+    slug: "green-life-tips",
+    image: { url: "/images/gallery_landscape_1.png" },
+    createdAt: "2025-09-12T10:00:00Z",
+    author: { name: "Kurt Bates", avatar: "/images/avatar2.png" },
+    comments: 0,
+  },
+  {
+    title: "Digging Deeper: Gardening Myths Busted & Facts Uncovered",
+    slug: "gardening-myths",
+    image: { url: "/images/service_garden.png" },
+    createdAt: "2025-09-14T10:00:00Z",
+    author: { name: "Jerry Helfer", avatar: "/images/avatar1.png" },
+    comments: 0,
+  },
+  {
+    title: "Why Fertilization Is the Secret to a Lush Lawn",
+    slug: "fertilization-secret",
+    image: { url: "/images/service_lawn.png" },
+    createdAt: "2025-09-11T10:00:00Z",
+    author: { name: "Ricky Smith", avatar: "/images/avatar1.png" },
+    comments: 0,
+  },
+];
+
+const displayPosts =
+  posts.length > 0
+    ? posts.map((p: any) => ({
+        ...p,
+        author: p.author || { name: "Admin", avatar: "/images/avatar1.png" },
+        comments: p.comments || 0,
+      }))
+    : fallbackPosts;
 ---
 
-<Layout title="Blog" description={`Tips and news from ${client.name}.`}>
-
-  <section style={`padding:4rem 1.5rem;background:${primary}12;text-align:center`}>
-    <div style="max-width:1200px;margin:0 auto">
-      <h1 style="font-size:2.5rem;font-weight:800;margin-bottom:1rem">Blog & Tips</h1>
-      <p style="color:#6b7280;font-size:1.05rem">Expert advice and news from {client.name}.</p>
+<Layout
+  title="Blog"
+  description={`Expert landscaping tips and inspiration from ${client.name}.`}
+>
+  <!-- Cinematic Hero Section -->
+  <section class="blog-hero">
+    <div class="container">
+      <div class="hero-content">
+        <h1>Blog & Tips</h1>
+        <p>Expert advice and landscaping news from {client.name}.</p>
+        <nav class="breadcrumb">
+          <a href="/">Home</a>
+          <span class="sep">></span>
+          <span>Blog</span>
+        </nav>
+      </div>
     </div>
   </section>
 
-  <section style="padding:4rem 1.5rem">
-    <div style="max-width:1200px;margin:0 auto">
-      {posts.length > 0 ? (
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem">
-          {posts.map((post: any) => (
-            <a href={`/blog/${post.slug}`} style="display:block;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;text-decoration:none;color:#111">
-              {post.image?.url && (
-                <div style="aspect-ratio:16/9;overflow:hidden;background:#f3f4f6">
-                  <img src={post.image.url} alt={post.title} style="width:100%;height:100%;object-fit:cover" />
+  <!-- Blog Grid Section -->
+  <section class="blog-grid-section">
+    <div class="container">
+      <div class="blog-grid">
+        {
+          displayPosts.map((post: any) => (
+            <div class="blog-card">
+              <div class="card-image-wrapper">
+                <img
+                  src={post.image?.url || "/images/blog_hero.png"}
+                  alt={post.title}
+                />
+                <div class="date-badge">
+                  <span class="icon">📅</span>
+                  {new Date(post.createdAt).toLocaleDateString("en-US", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
                 </div>
-              )}
-              <div style="padding:1.25rem">
-                <p style="font-size:0.8rem;color:#9ca3af;margin-bottom:0.5rem">
-                  {post.createdAt ? new Date(post.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''}
-                </p>
-                <h2 style="font-size:1.05rem;font-weight:700;margin-bottom:0.5rem;line-height:1.4">{post.title}</h2>
-                {post.excerpt && <p style="color:#6b7280;font-size:0.875rem;line-height:1.5">{post.excerpt}</p>}
-                <p style={`color:${primary};font-size:0.875rem;font-weight:600;margin-top:0.75rem`}>Read more →</p>
               </div>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <div style="text-align:center;padding:4rem;color:#6b7280">
-          <div style="font-size:4rem;margin-bottom:1rem">📝</div>
-          <p style="font-size:1.1rem;font-weight:500;margin-bottom:0.5rem">Blog posts coming soon!</p>
-          <p style="font-size:0.875rem">Check back for tips and updates from our team.</p>
-        </div>
-      )}
+
+              <div class="card-content">
+                <div class="author-row">
+                  <div class="author">
+                    <img
+                      src={post.author?.avatar || "/images/avatar1.png"}
+                      alt={post.author?.name}
+                    />
+                    <span>{post.author?.name}</span>
+                  </div>
+                  <div class="meta">
+                    <span>💬 {post.comments} Comments</span>
+                  </div>
+                </div>
+
+                <h2 class="post-title">
+                  <a href={`/blog/${post.slug}`}>{post.title}</a>
+                </h2>
+
+                <a href={`/blog/${post.slug}`} class="learn-more">
+                  LEARN MORE
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                  >
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <!-- Sleek Pagination -->
+      <div class="pagination">
+        <button class="prev">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <span class="page-num active">1</span>
+        <span class="page-num">2</span>
+        <span class="page-num">3</span>
+        <span class="dots">...</span>
+        <span class="page-num">8</span>
+        <button class="next">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </section>
 
+  <!-- CTA Section -->
+  <section class="blog-cta">
+    <div class="container">
+      <div class="cta-inner">
+        <div class="cta-text">
+          <h2>Need a Service Not Listed?</h2>
+          <p>
+            Contact us — we handle most {client.industry} needs in {
+              client.city
+            }.
+          </p>
+        </div>
+        <a href="/contact" class="cta-button">
+          Get Free Quote
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <style define:vars={{ primary }}>
+    .blog-hero {
+      position: relative;
+      height: 50vh;
+      min-height: 450px;
+      display: flex;
+      align-items: center;
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+        url("/images/project1.png");
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      padding-top: 80px;
+    }
+
+    .hero-content {
+      max-width: 800px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-content h1 {
+      font-size: clamp(3rem, 7vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-content p {
+      font-size: 1.25rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 2.5rem;
+      max-width: 600px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .breadcrumb a {
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--primary);
+    }
+
+    .breadcrumb .sep {
+      opacity: 0.5;
+    }
+
+    /* Blog Grid */
+    .blog-grid-section {
+      padding: 8rem 0;
+      background: #f9fafb;
+    }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.5rem;
+    }
+
+    .blog-card {
+      display: flex;
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid #f1f5f9;
+    }
+
+    .blog-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-image-wrapper {
+      flex: 0 0 40%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .blog-card:hover .card-image-wrapper img {
+      transform: scale(1.1);
+    }
+
+    .date-badge {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 1.5rem;
+      background: #fff;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #111;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-content {
+      flex: 1;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .author-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .author {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .author img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .post-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 2rem;
+      flex-grow: 1;
+    }
+
+    .post-title a {
+      color: #111;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .post-title a:hover {
+      color: var(--primary);
+    }
+
+    .learn-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #111;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.3s ease;
+    }
+
+    .learn-more svg {
+      transition: transform 0.3s ease;
+    }
+
+    .learn-more:hover {
+      color: var(--primary);
+    }
+
+    .learn-more:hover svg {
+      transform: translateX(5px);
+    }
+
+    /* Pagination */
+    .pagination {
+      margin-top: 5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .page-num,
+    .prev,
+    .next {
+      width: 45px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #64748b;
+    }
+
+    .page-num.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .page-num:not(.active):hover,
+    .prev:hover,
+    .next:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .dots {
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    /* CTA Section */
+    .blog-cta {
+      padding-bottom: 8rem;
+      background: #f9fafb;
+    }
+
+    .cta-inner {
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+        url("/images/cta_bg.png");
+      background-size: cover;
+      background-position: center;
+      padding: 5rem;
+      border-radius: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    .cta-text h2 {
+      font-size: 3rem;
+      font-weight: 900;
+      margin-bottom: 1rem;
+    }
+
+    .cta-text p {
+      font-size: 1.25rem;
+      opacity: 0.9;
+    }
+
+    .cta-button {
+      padding: 1.5rem 3rem;
+      background: #fff;
+      color: var(--primary);
+      text-decoration: none;
+      border-radius: 15px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .cta-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 1024px) {
+      .blog-grid {
+        grid-template-columns: 1fr;
+      }
+      .cta-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 3rem;
+        padding: 4rem 2rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .blog-card {
+        flex-direction: column;
+      }
+      .card-image-wrapper {
+        height: 250px;
+      }
+      .card-content {
+        padding: 2rem;
+      }
+    }
+  </style>
 </Layout>

@@ -1,0 +1,498 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { client } from "../../client.config.js";
+
+export async function getStaticPaths() {
+  const services = client.services.map((s: string) => ({
+    title: s,
+    slug: s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
+  }));
+
+  return services.map((service: any) => ({
+    params: { slug: service.slug },
+    props: { 
+      service,
+      allServices: services.filter(s => s.slug !== service.slug).slice(0, 3)
+    },
+  }));
+}
+
+const { service, allServices } = Astro.props;
+const primary = (client.primaryColor || "#2d5a3d").trim();
+
+// Mock data for specific services to match the reference style
+const serviceDetails: Record<string, any> = {
+  "fertilization-weed-control": {
+    intro: "At {client.name} we believe a lush, green lawn & thriving garden starts with proper fertilization & effective weed control. Our specialized services are designed to promote healthy plant growth while preventing unwanted weeds from taking over your outdoor space.",
+    mainText: "Fertilization is essential to providing your plants, trees, shrubs, and lawn with the nutrients they need to grow strong and healthy. Our expert team customizes fertilization schedules.",
+    subServices: [
+      {
+        title: "Garden & Plant Fertilization",
+        desc: "For vibrant blooms, strong trees, and hardy shrubs, our team designs a fertilization program that enhances blooming.",
+        icon: "🌱"
+      },
+      {
+        title: "Organic Fertilization",
+        desc: "For eco-conscious clients, we also offer organic fertilization solutions that are safe for pets, children, & environment.",
+        icon: "🍃"
+      }
+    ],
+    weedControl: {
+      title: "Weed Control Services",
+      text: "Weeds can take over your garden and lawn, competing for vital nutrients, sunlight, & water. Our professional weed control services target weeds at their source, providing long-lasting results and ensuring your outdoor space remains beautiful and healthy."
+    },
+    benefits: [
+      "Sustainable Practices", "Seasonal Care", "Healthier Lawn & Garden", 
+      "Beautiful Lawn", "Organic Fertilization", "Sustainable Practices",
+      "Stronger Plants", "Lawn Fertilization", "Long-term Results"
+    ]
+  },
+  // Fallback for other services
+  "default": {
+    intro: `Expert ${service.title} services by licensed professionals in ${client.city}, ${client.state}. We provide high-quality results tailored to your specific needs.`,
+    mainText: `Our ${service.title.toLowerCase()} programs are designed to enhance the beauty and health of your property. We use the latest techniques and professional-grade equipment.`,
+    subServices: [
+      {
+        title: "Professional Care",
+        desc: `Our team of experts provides top-tier ${service.title.toLowerCase()} care for your home or business.`,
+        icon: "⭐"
+      },
+      {
+        title: "Custom Solutions",
+        desc: "We tailor every project to meet the unique requirements of your landscape and goals.",
+        icon: "🛠️"
+      }
+    ],
+    weedControl: {
+      title: "Quality Assurance",
+      text: "We take pride in our work and ensure every detail is handled with precision. Our commitment to quality means your satisfaction is guaranteed."
+    },
+    benefits: [
+      "Licensed & Insured", "Expert Team", "High-Quality Materials",
+      "Sustainable Methods", "Reliable Service", "Customer Satisfaction",
+      "Enhanced Curb Appeal", "Professional Equipment", "Long-term Maintenance"
+    ]
+  }
+};
+
+const details = serviceDetails[service.slug] || serviceDetails["default"];
+
+// Image mapping logic
+let specificImage = "/images/services_hero.png";
+if(service.slug.includes('lawn')) specificImage = "/images/service_lawn.png";
+if(service.slug.includes('garden')) specificImage = "/images/service_garden.png";
+if(service.slug.includes('irrigation')) specificImage = "/images/service_irrigation.png";
+if(service.slug.includes('tree')) specificImage = "/images/service_tree.png";
+if(service.slug.includes('mulch')) specificImage = "/images/service_mulch.png";
+if(service.slug.includes('sod')) specificImage = "/images/service_sod.png";
+if(service.slug.includes('leaf') || service.slug.includes('cleanup')) specificImage = "/images/service_cleanup.png";
+---
+
+<Layout title={`${service.title} - Service Details`} description={details.intro}>
+  <!-- Hero Section -->
+  <section class="service-hero">
+    <div class="container">
+      <div class="hero-content">
+        <h1>Service Details</h1>
+        <nav class="breadcrumb">
+          <a href="/">Home</a>
+          <span class="sep">></span>
+          <a href="/services">Our Services</a>
+          <span class="sep">></span>
+          <span>Service Details</span>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <section class="service-details-section">
+    <div class="container">
+      <div class="details-layout">
+        <!-- Main Content -->
+        <div class="main-content">
+          <div class="featured-image">
+            <img src={specificImage} alt={service.title} />
+          </div>
+
+          <div class="content-text">
+            <h2 class="service-title">{service.title}</h2>
+            <p class="intro-text">{details.intro.replace('{client.name}', client.name)}</p>
+            <p class="body-text">{details.mainText}</p>
+
+            <!-- Sub Services Cards -->
+            <div class="sub-services-grid">
+              {details.subServices.map((sub: any) => (
+                <div class="sub-service-card">
+                  <div class="sub-icon-wrap">
+                    <span class="sub-icon">{sub.icon}</span>
+                  </div>
+                  <div class="sub-info">
+                    <h3>{sub.title}</h3>
+                    <p>{sub.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div class="secondary-content">
+              <h3>{details.weedControl.title}</h3>
+              <p>{details.weedControl.text}</p>
+            </div>
+
+            <!-- Express Exterior Wash Placeholder / Secondary Images -->
+            <div class="service-gallery">
+              <div class="gallery-item">
+                <img src="/images/thumb1.png" alt="Service Detail 1" />
+              </div>
+              <div class="gallery-item">
+                <img src="/images/thumb2.png" alt="Service Detail 2" />
+              </div>
+            </div>
+
+            <!-- Benefits Section -->
+            <div class="benefits-section">
+              <h3>Benefits of {service.title}</h3>
+              <div class="benefits-grid">
+                {details.benefits.map((benefit: string) => (
+                  <div class="benefit-item">
+                    <span class="check">✓</span>
+                    <span>{benefit}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div class="closing-text">
+              <p>We understand that every lawn & garden is unique, which is why we provide personalized {service.title.toLowerCase()} tailored to the specific needs of your landscape. Whether you're looking to recover a neglected lawn or maintain a pristine garden, we've got you covered.</p>
+              <p>We take pride in helping you maintain a healthy, beautiful lawn and garden with our expert {service.title.toLowerCase()} services. <a href="/contact" style={`color: ${primary}; font-weight: 700;`}>Contact us today</a> to schedule a consultation.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar / More Services -->
+        <div class="sidebar">
+          <div class="more-services-sidebar">
+            <h3>More Services</h3>
+            <div class="sidebar-services-grid">
+              {allServices.map((s: any) => {
+                 let sImg = "/images/thumb3.png";
+                 if(s.slug.includes('lawn')) sImg = "/images/service_lawn.png";
+                 if(s.slug.includes('garden')) sImg = "/images/service_garden.png";
+                 
+                 return (
+                  <div class="sidebar-card">
+                    <div class="sidebar-card-img">
+                      <img src={sImg} alt={s.title} />
+                    </div>
+                    <div class="sidebar-card-content">
+                      <div class="sidebar-card-icon">
+                        {s.slug.includes('lawn') ? '🚜' : '🌿'}
+                      </div>
+                      <h4>{s.title}</h4>
+                      <p>Our professional {s.title.toLowerCase()} services ensure your yard looks its best.</p>
+                      <a href={`/services/${s.slug}`} class="read-more">READ MORE ↗</a>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style define:vars={{ primary }}>
+    .service-hero {
+      position: relative;
+      height: 40vh;
+      min-height: 350px;
+      display: flex;
+      align-items: center;
+      background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('/images/services_hero.png');
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      padding-top: 80px;
+      text-align: center;
+    }
+    .hero-content {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .hero-content h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 900;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .breadcrumb a { color: #fff; text-decoration: none; opacity: 0.8; }
+    .breadcrumb a:hover { opacity: 1; }
+    .breadcrumb .sep { opacity: 0.5; }
+
+    .service-details-section {
+      padding: 6rem 1.5rem;
+      background: #fff;
+    }
+    .details-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 4rem;
+    }
+
+    .main-content .featured-image {
+      border-radius: 24px;
+      overflow: hidden;
+      margin-bottom: 3rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+    .main-content .featured-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .service-title {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #111;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .intro-text {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: #444;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+    }
+    .body-text {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #64748b;
+      margin-bottom: 3rem;
+    }
+
+    .sub-services-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 4rem;
+    }
+    .sub-service-card {
+      background: #f8fafc;
+      padding: 2rem;
+      border-radius: 16px;
+      display: flex;
+      gap: 1.5rem;
+      transition: transform 0.3s ease;
+    }
+    .sub-service-card:hover {
+      transform: translateY(-5px);
+    }
+    .sub-icon-wrap {
+      width: 60px;
+      height: 60px;
+      background: #fff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+    .sub-info h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 0.75rem;
+    }
+    .sub-info p {
+      font-size: 0.95rem;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .secondary-content {
+      margin-bottom: 3rem;
+    }
+    .secondary-content h3 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 1rem;
+    }
+    .secondary-content p {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #64748b;
+    }
+
+    .service-gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+    .gallery-item {
+      border-radius: 16px;
+      overflow: hidden;
+      height: 250px;
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .benefits-section {
+      margin-bottom: 4rem;
+      padding: 3rem;
+      background: #080a08;
+      border-radius: 24px;
+      color: #fff;
+    }
+    .benefits-section h3 {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem 2.5rem;
+    }
+    .benefit-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .benefit-item .check {
+      color: var(--primary);
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    .closing-text p {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: #64748b;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Sidebar Styles */
+    .sidebar h3 {
+      font-size: 1.8rem;
+      font-weight: 900;
+      margin-bottom: 2rem;
+      position: relative;
+      padding-bottom: 0.75rem;
+    }
+    .sidebar h3::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 60px;
+      height: 4px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+    .sidebar-services-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+    .sidebar-card {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.06);
+      transition: transform 0.3s ease;
+    }
+    .sidebar-card:hover {
+      transform: translateY(-10px);
+    }
+    .sidebar-card-img {
+      height: 180px;
+    }
+    .sidebar-card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .sidebar-card-content {
+      padding: 1.5rem 2rem 2rem;
+      text-align: center;
+      position: relative;
+    }
+    .sidebar-card-icon {
+      width: 60px;
+      height: 60px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin: -45px auto 1rem;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    .sidebar-card h4 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+    .sidebar-card p {
+      font-size: 0.9rem;
+      color: #64748b;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    .read-more {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #111;
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      transition: color 0.3s;
+    }
+    .read-more:hover { color: var(--primary); }
+
+    @media (max-width: 1024px) {
+      .details-layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        margin-top: 4rem;
+      }
+      .sidebar-services-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .sub-services-grid {
+        grid-template-columns: 1fr;
+      }
+      .service-gallery {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</Layout>

@@ -1,79 +1,514 @@
 ---
-import Layout from '../layouts/Layout.astro'
-import { client } from '../client.config.js'
-const primary = client.primaryColor || '#2d5a3d'
+import Layout from "../layouts/Layout.astro";
+import { client } from "../client.config.js";
+const primary = client.primaryColor || "#2d5a3d";
 ---
 
-<Layout title="About Us" description={`Learn about ${client.name} — trusted ${client.industry} professionals in ${client.city}, ${client.state}.`}>
-
-  <section style={`padding:4rem 1.5rem;background:${primary}12;text-align:center`}>
-    <div style="max-width:1200px;margin:0 auto">
-      <h1 style="font-size:2.5rem;font-weight:800;margin-bottom:1rem">About {client.name}</h1>
-      <p style="color:#6b7280;max-width:600px;margin:0 auto;font-size:1.05rem">
-        Trusted {client.industry} professionals proudly serving {client.city} and surrounding communities.
+<Layout
+  title="About Us"
+  description={`Learn about ${client.name} — trusted ${client.industry} professionals in ${client.city}, ${client.state}.`}
+>
+  <!-- Cinematic Hero Section -->
+  <section
+    style={`
+    position: relative;
+    height: 45vh;
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('/images/about_hero.png');
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+    padding-top: 80px;
+  `}
+  >
+    <div class="container" style="position: relative; z-index: 1;">
+      <h1
+        style="font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 900; margin-bottom: 0.5rem; letter-spacing: -0.02em;"
+      >
+        About {client.name}
+      </h1>
+      <p
+        style="color: rgba(255,255,255,0.9); font-size: 1.1rem; max-width: 600px; margin-bottom: 1.5rem; font-weight: 500;"
+      >
+        Trusted {client.industry} professionals proudly serving {client.city} and
+        surrounding communities.
       </p>
+      <nav
+        style="font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.05em;"
+      >
+        <a href="/" style="color: #fff; text-decoration: none;">Home</a>
+        <span style="opacity: 0.5;">&gt;</span>
+        <span>About Us</span>
+      </nav>
     </div>
   </section>
 
-  <section style="padding:4rem 1.5rem">
-    <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:3rem;align-items:center">
-      <div>
-        <h2 style="font-size:1.75rem;font-weight:700;margin-bottom:1.5rem">Who We Are</h2>
-        <p style="color:#4b5563;line-height:1.8;margin-bottom:1rem">
-          {client.name} is a locally owned and operated {client.industry} company serving {client.city}, {client.state} and the surrounding areas. We take pride in delivering high-quality work at fair prices.
-        </p>
-        <p style="color:#4b5563;line-height:1.8;margin-bottom:1rem">
-          Our team of licensed professionals brings years of hands-on experience to every project. Whether it's a small repair or a large installation, we treat every job with the same care and professionalism.
-        </p>
-        <p style="color:#4b5563;line-height:1.8;margin-bottom:2rem">
-          We are fully licensed and insured, giving our customers peace of mind on every job.
-        </p>
-        <div style="display:flex;gap:1rem;flex-wrap:wrap">
-          <a href="/contact" style={`background:${primary};color:#fff;padding:0.75rem 1.75rem;border-radius:10px;font-weight:600`}>Get Free Quote</a>
-          <a href={`tel:${client.phone}`} style={`border:2px solid ${primary};color:${primary};padding:0.75rem 1.75rem;border-radius:10px;font-weight:600`}>Call Us</a>
+  <section style="padding: 6rem 1.5rem; background: #fff; overflow: hidden;">
+    <div class="container" style="max-width: 1200px; margin: 0 auto;">
+      <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 4rem; align-items: start;"
+      >
+        <!-- Left Column -->
+        <div style="display: flex; flex-direction: column; gap: 2.5rem;">
+          <!-- Top Image with Scroll Animation -->
+          <div
+            class="reveal-scroll"
+            style="border-radius: 24px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.08); clip-path: inset(0 100% 0 0); opacity: 0; transition: all 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);"
+          >
+            <img
+              src="/images/service_tree.png"
+              alt="Working on landscaping"
+              class="parallax-img"
+              style="width: 100%; aspect-ratio: 4/3; object-fit: cover; transform: scale(1.1); transition: transform 0.6s cubic-bezier(0.1, 0.3, 0.1, 1);"
+            />
+          </div>
+
+          <!-- Stats Row -->
+          <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+            {
+              [
+                { number: "500+", label: "Projects Done" },
+                { number: "10+", label: "Years Exp." },
+                { number: "28K+", label: "Happy Clients" },
+              ].map((stat) => (
+                <div style="flex: 1; min-width: 100px;">
+                  <div
+                    style={`font-size: 1.75rem; font-weight: 900; color: #111; margin-bottom: 0.25rem;`}
+                  >
+                    {stat.number}
+                  </div>
+                  <div style="font-size: 0.85rem; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+                    {stat.label}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+
+          <!-- Description Text -->
+          <p style="color: #4b5563; line-height: 1.8; font-size: 1.05rem;">
+            Whether it's a lush garden retreat, a functional outdoor living
+            space, or a complete landscape makeover, our expert team brings
+            creativity, precision, and eco-friendly solutions to every project
+            in {client.city}.
+          </p>
+        </div>
+
+        <!-- Right Column -->
+        <div style="display: flex; flex-direction: column; gap: 2.5rem;">
+          <!-- Content Box -->
+          <div>
+            <div
+              style={`display: inline-flex; align-items: center; gap: 0.5rem; background: ${primary}15; color: ${primary}; padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem;`}
+            >
+              <svg
+                width="14"
+                height="14"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+                ><path
+                  d="M12,2L4.5,20.29L5.21,21L12,18L18.79,21L19.5,20.29L12,2Z"
+                ></path></svg
+              >
+              About Us
+            </div>
+            <h2
+              style="font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; color: #111; line-height: 1.2; margin-bottom: 1.5rem; letter-spacing: -0.02em;"
+            >
+              Your Vision, Our Expertise — Landscaping With Care
+            </h2>
+            <p
+              style="color: #4b5563; line-height: 1.8; font-size: 1.05rem; margin-bottom: 1.5rem;"
+            >
+              At {client.name}, we believe that nature has the power to
+              transform spaces and elevate lifestyles. With a deep-rooted
+              passion for {client.industry.toLowerCase()} and landscaping, we specialize
+              in breathtaking outdoor environments for {client.city} homeowners.
+            </p>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+              <a
+                href="/contact"
+                style={`background: #111; color: #fff; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; text-decoration: none; transition: all 0.3s;`}
+                onmouseover="this.style.transform='translateY(-2px)'"
+                onmouseout="this.style.transform='translateY(0)'"
+                >Get a Free Quote</a
+              >
+              <a
+                href={`tel:${client.phone}`}
+                style={`border: 2px solid #e5e7eb; color: #111; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; text-decoration: none;`}
+                >{client.phone}</a
+              >
+            </div>
+          </div>
+
+          <!-- Bottom Image with Scroll Animation -->
+          <div
+            class="reveal-scroll"
+            style="border-radius: 24px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.08); clip-path: inset(0 100% 0 0); opacity: 0; transition: all 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: 0.2s;"
+          >
+            <img
+              src="/images/service_garden.png"
+              alt="Garden design excellence"
+              class="parallax-img"
+              style="width: 100%; aspect-ratio: 16/10; object-fit: cover; transform: scale(1.1); transition: transform 0.6s cubic-bezier(0.1, 0.3, 0.1, 1);"
+            />
+          </div>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-        {[
-          { number: '500+', label: 'Projects Completed' },
-          { number: '10+', label: 'Years Experience' },
-          { number: '100%', label: 'Licensed & Insured' },
-          { number: '5★', label: 'Average Rating' },
-        ].map(stat => (
-          <div style="padding:1.5rem;border-radius:12px;border:1px solid #e5e7eb;text-align:center">
-            <div style={`font-size:2rem;font-weight:800;color:${primary};margin-bottom:0.35rem`}>{stat.number}</div>
-            <div style="font-size:0.875rem;color:#6b7280">{stat.label}</div>
+    </div>
+
+    <style>
+      .reveal-scroll.active {
+        clip-path: inset(0 0 0 0) !important;
+        opacity: 1 !important;
+      }
+    </style>
+
+    <script>
+      // Intersection Observer for Reveal Animation
+      const observerOptions = {
+        threshold: 0,
+        rootMargin: "0px",
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("active");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      // Initialize observer and check already visible elements
+      function initReveal() {
+        const elements = document.querySelectorAll(".reveal-scroll");
+        elements.forEach((el) => {
+          observer.observe(el);
+          // Immediate check for elements in viewport
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            el.classList.add("active");
+          }
+        });
+      }
+
+      // Run on load and after short delay for tab switches or dynamic content
+      window.addEventListener("DOMContentLoaded", initReveal);
+      setTimeout(initReveal, 100);
+
+      // Smooth Parallax Effect
+      window.addEventListener(
+        "scroll",
+        () => {
+          const scrolled = window.pageYOffset;
+          const parallaxImages = document.querySelectorAll(".parallax-img");
+
+          parallaxImages.forEach((el) => {
+            const img = el as HTMLElement;
+            const parent = img.parentElement;
+            if (!parent) return;
+
+            const rect = parent.getBoundingClientRect();
+            const viewHeight = window.innerHeight;
+
+            if (rect.top < viewHeight && rect.bottom > 0) {
+              // Calculate how far the image is through the viewport (0 to 1)
+              const progress =
+                (viewHeight - rect.top) / (viewHeight + rect.height);
+              // Move from -20px to 20px based on scroll
+              const move = (progress - 0.5) * 40;
+              img.style.transform = `scale(1.15) translateY(${move}px)`;
+            }
+          });
+        },
+        { passive: true },
+      );
+    </script>
+  </section>
+
+  <section style="padding: 8rem 1.5rem; background: #fff; overflow: hidden;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 4rem; align-items: center;">
+        
+        <!-- Left Content: Tabs & Info -->
+        <div>
+          <div style={`display: inline-flex; align-items: center; gap: 0.5rem; background: ${primary}15; color: ${primary}; padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem;`}>
+            <span style="font-size: 1rem;">👍</span> WHY CHOOSE US
           </div>
-        ))}
+          
+          <h2 style="font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; color: #111; line-height: 1.1; margin-bottom: 2.5rem; letter-spacing: -0.02em;">
+            From Vision To Reality — Why <br/> We're The Best Choice
+          </h2>
+
+          <!-- Tabs Container -->
+          <div style="display: flex; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap;">
+            {['OUR MISSION', 'OUR VISION', 'OUR VALUES'].map((tab, i) => (
+              <button 
+                class={`tab-btn ${i === 0 ? 'active' : ''}`}
+                data-tab={tab.toLowerCase().replace(' ', '-')}
+                style={`
+                  padding: 0.8rem 1.8rem;
+                  border-radius: 50px;
+                  border: 2px solid #e5e7eb;
+                  background: transparent;
+                  color: #4b5563;
+                  font-weight: 700;
+                  font-size: 0.85rem;
+                  cursor: pointer;
+                  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                  text-transform: uppercase;
+                  letter-spacing: 0.05em;
+                `}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          <!-- Tab Content Area -->
+          <div style="position: relative; min-height: 350px;">
+            {/* Mission Tab */}
+            <div class="tab-pane active" id="our-mission" style="display: flex; gap: 2.5rem; transition: all 0.5s ease;">
+              <div style="flex: 0 0 280px; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 30px rgba(0,0,0,0.1);">
+                <img src="/images/thumb2.png" alt="Mission" style="width:100%; height:100%; object-fit:cover;" />
+              </div>
+              <div>
+                <p style="color: #4b5563; line-height: 1.8; margin-bottom: 1.5rem; font-size: 1.05rem;">
+                  At {client.name}, our mission is to create stunning, sustainable, and functional outdoor spaces that enhance the beauty of nature while enriching the lives of our clients.
+                </p>
+                <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                  {[
+                    "100% Customer Satisfaction",
+                    "Quality Materials & Workmanship",
+                    "Eco-Friendly Landscaping Solutions",
+                    "Expertise You Can Trust"
+                  ].map(item => (
+                    <li style="display: flex; align-items: center; gap: 0.75rem; color: #111; font-weight: 600; font-size: 0.95rem;">
+                      <span style={`color: ${primary}; font-size: 1.2rem;`}>✓</span> {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Vision Tab */}
+            <div class="tab-pane" id="our-vision" style="display: none; gap: 2.5rem;">
+              <div style="flex: 0 0 280px; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 30px rgba(0,0,0,0.1);">
+                <img src="/images/thumb1.png" alt="Vision" style="width:100%; height:100%; object-fit:cover;" />
+              </div>
+              <div>
+                <p style="color: #4b5563; line-height: 1.8; margin-bottom: 1.5rem; font-size: 1.05rem;">
+                  We envision a world where every home in {client.city} is surrounded by a vibrant, healthy, and eco-friendly landscape that brings families together.
+                </p>
+                <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                  {[
+                    "Innovative Design Thinking",
+                    "Community-Centric Approach",
+                    "Sustainable Future Goals",
+                    "Excellence in Every Detail"
+                  ].map(item => (
+                    <li style="display: flex; align-items: center; gap: 0.75rem; color: #111; font-weight: 600; font-size: 0.95rem;">
+                      <span style={`color: ${primary}; font-size: 1.2rem;`}>✓</span> {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Values Tab */}
+            <div class="tab-pane" id="our-values" style="display: none; gap: 2.5rem;">
+              <div style="flex: 0 0 280px; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 30px rgba(0,0,0,0.1);">
+                <img src="/images/thumb3.png" alt="Values" style="width:100%; height:100%; object-fit:cover;" />
+              </div>
+              <div>
+                <p style="color: #4b5563; line-height: 1.8; margin-bottom: 1.5rem; font-size: 1.05rem;">
+                  Integrity is the core of everything we do. {client.name} stands for honest pricing, transparent communication, and superior craftsmanship.
+                </p>
+                <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem;">
+                  {[
+                    "Honest & Transparent Pricing",
+                    "Integrity in Every Interaction",
+                    "Local Expertise & Knowledge",
+                    "Dedicated Professional Team"
+                  ].map(item => (
+                    <li style="display: flex; align-items: center; gap: 0.75rem; color: #111; font-weight: 600; font-size: 0.95rem;">
+                      <span style={`color: ${primary}; font-size: 1.2rem;`}>✓</span> {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Featured Professional -->
+        <div style="position: relative;">
+          <div style="border-radius: 30px; overflow: hidden; position: relative;">
+            <img 
+              src="/images/service_lawn_care.png" 
+              alt="Professional Gardener" 
+              style="width: 100%; height: auto; display: block;"
+            />
+            
+            <!-- Floating Stats Cards -->
+            <div style="position: absolute; top: 30%; left: -20px; background: #fff; padding: 1.5rem; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 1rem; width: 260px; z-index: 2;">
+              <div style={`width: 60px; height: 60px; border-radius: 50%; border: 4px solid ${primary}; display: flex; align-items: center; justify-content: center; font-weight: 800; color: ${primary};`}>
+                95%
+              </div>
+              <div>
+                <div style="font-weight: 800; color: #111; font-size: 0.95rem;">Custom Designs</div>
+                <div style="font-size: 0.8rem; color: #6b7280;">Tailored to You</div>
+              </div>
+            </div>
+
+            <div style="position: absolute; bottom: 15%; right: -20px; background: #fff; padding: 1.5rem; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 1rem; width: 260px; z-index: 2;">
+              <div style={`width: 60px; height: 60px; border-radius: 50%; border: 4px solid ${primary}; display: flex; align-items: center; justify-content: center; font-weight: 800; color: ${primary};`}>
+                98%
+              </div>
+              <div>
+                <div style="font-weight: 800; color: #111; font-size: 0.95rem;">Expert Solutions</div>
+                <div style="font-size: 0.8rem; color: #6b7280;">For Every Space</div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Decorative background shape */}
+          <div style={`position: absolute; top: 10%; right: -10%; width: 120%; height: 80%; background: ${primary}10; border-radius: 100px; z-index: -1; transform: rotate(-5deg);`}></div>
+        </div>
+
       </div>
     </div>
+
+    <style define:vars={{ primary }}>
+      .tab-btn.active {
+        background: var(--primary) !important;
+        color: #fff !important;
+        border-color: var(--primary) !important;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      }
+      
+      .tab-pane {
+        animation: fadeIn 0.5s ease forwards;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (max-width: 992px) {
+        div[style*="grid-template-columns: 1.5fr 1fr"] {
+          grid-template-columns: 1fr !important;
+        }
+        div[style*="flex: 0 0 280px"] {
+          flex: 1 !important;
+        }
+        div[class*="tab-pane"] {
+          flex-direction: column !important;
+        }
+        div[style*="width: 260px"] {
+          position: relative !important;
+          margin: 1rem auto !important;
+          left: 0 !important;
+          right: 0 !important;
+        }
+      }
+    </style>
+
+    <script>
+      // Tab Switching Logic
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanes = document.querySelectorAll('.tab-pane');
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          // Remove active class from all buttons
+          tabBtns.forEach(b => b.classList.remove('active'));
+          // Add active class to clicked button
+          btn.classList.add('active');
+
+          const targetId = btn.getAttribute('data-tab');
+          
+          // Hide all panes
+          tabPanes.forEach(paneEl => {
+            const pane = paneEl as HTMLElement;
+            pane.style.display = 'none';
+            pane.classList.remove('active');
+          });
+
+          // Show targeted pane
+          if (targetId) {
+            const targetPane = document.getElementById(targetId) as HTMLElement | null;
+            if (targetPane) {
+              targetPane.style.display = 'flex';
+              targetPane.classList.add('active');
+            }
+          }
+        });
+      });
+    </script>
   </section>
 
-  <section style="padding:4rem 1.5rem;background:#f9fafb">
-    <div style="max-width:1200px;margin:0 auto">
-      <h2 style="font-size:1.75rem;font-weight:700;text-align:center;margin-bottom:2.5rem">Our Values</h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem">
-        {[
-          { icon: '🤝', title: 'Integrity', desc: 'We do what we say. Honest pricing, no surprises.' },
-          { icon: '⭐', title: 'Quality', desc: 'We use quality materials and stand behind our work.' },
-          { icon: '🏠', title: 'Community', desc: `${client.city} is our home. We care about our neighbors.` },
-        ].map(v => (
-          <div style="text-align:center;padding:2rem 1.5rem;background:#fff;border-radius:12px;border:1px solid #e5e7eb">
-            <div style="font-size:2.5rem;margin-bottom:0.75rem">{v.icon}</div>
-            <h3 style="font-weight:700;margin-bottom:0.5rem">{v.title}</h3>
-            <p style="color:#6b7280;font-size:0.875rem;line-height:1.6">{v.desc}</p>
-          </div>
-        ))}
+  <!-- Cinematic CTA Section -->
+  <section
+    style={`
+      position: relative; 
+      padding: 10rem 1.5rem; 
+      background-image: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), url('/images/cta_bg.png'); 
+      background-size: cover; 
+      background-position: center; 
+      overflow: hidden;
+    `}
+  >
+    <div
+      style="position: absolute; top: 0; left: 0; right: 0; height: 100px; background: linear-gradient(to bottom, #fff, transparent); opacity: 0.05;"
+    >
+    </div>
+
+    <div class="container" style="position: relative; z-index: 1;">
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; gap: 3rem; flex-wrap: wrap;"
+      >
+        <div style="max-width: 700px;">
+          <h2
+            style="font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.2; color: #fff; margin-bottom: 1rem;"
+          >
+            Need a Service Not Listed?
+          </h2>
+          <p
+            style="color: rgba(255,255,255,0.9); font-size: 1.2rem; font-weight: 500;"
+          >
+            Contact us — we handle most {client.industry} needs in {
+              client.city
+            }.
+          </p>
+        </div>
+
+        <a
+          href="/contact"
+          style={`padding: 1.25rem 2.5rem; font-size: 1.1rem; border-radius: 10px; background: ${primary}; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 0.75rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3); font-weight: 700; transition: transform 0.3s ease;`}
+        >
+          Get Free Quote
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7"></path>
+          </svg>
+        </a>
       </div>
     </div>
-  </section>
 
-  <section style={`padding:4rem 1.5rem;background:${primary};color:#fff;text-align:center`}>
-    <div style="max-width:700px;margin:0 auto">
-      <h2 style="font-size:1.75rem;font-weight:700;margin-bottom:1rem">Ready to Work Together?</h2>
-      <p style="opacity:0.9;margin-bottom:1.5rem">Contact us today for your free estimate.</p>
-      <a href="/contact" style="background:#fff;color:#111;padding:0.75rem 2rem;border-radius:10px;font-weight:700">Get Free Quote</a>
+    <div
+      style="position: absolute; bottom: 0; left: 0; right: 0; height: 200px; background: linear-gradient(to bottom, transparent, #080a08);"
+    >
     </div>
   </section>
-
 </Layout>
