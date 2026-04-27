@@ -93,18 +93,16 @@ const primary = client.primaryColor || "#2d5a3d";
 
 <Layout title={post?.title || "Blog Post"} description={post?.title}>
   <!-- Editorial Hero Section -->
-  <section class="post-hero">
+  <section class="hero-section" style={`background-image: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), url("/images/project1.png");`}>
     <div class="container">
-      <div class="hero-content">
-        <nav class="breadcrumb">
-          <a href="/">Home</a>
-          <span class="sep">></span>
-          <a href="/blog">Blog</a>
-          <span class="sep">></span>
-          <span>Blog Details</span>
-        </nav>
-        <h1>{post.title}</h1>
-      </div>
+      <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep">></span>
+        <a href="/blog">Blog</a>
+        <span class="sep">></span>
+        <span>Blog Details</span>
+      </nav>
+      <h1>{post.title}</h1>
     </div>
   </section>
 
@@ -263,53 +261,6 @@ const primary = client.primaryColor || "#2d5a3d";
   </section>
 
   <style define:vars={{ primary }}>
-    .post-hero {
-      position: relative;
-      height: 40vh;
-      min-height: 350px;
-      display: flex;
-      align-items: center;
-      background-image:
-        linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
-        url("/images/project1.png");
-      background-size: cover;
-      background-position: center;
-      color: #fff;
-      padding-top: 80px;
-    }
-
-    .hero-content h1 {
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      font-weight: 900;
-      line-height: 1.1;
-      margin-top: 1rem;
-      letter-spacing: -0.02em;
-    }
-
-    .breadcrumb {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-
-    .breadcrumb a {
-      color: #fff;
-      text-decoration: none;
-      opacity: 0.8;
-      transition: opacity 0.3s;
-    }
-
-    .breadcrumb a:hover {
-      opacity: 1;
-    }
-    .breadcrumb .sep {
-      opacity: 0.5;
-    }
-
     .post-container {
       padding: 6rem 0;
       background: #fff;

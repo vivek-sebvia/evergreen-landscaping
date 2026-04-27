@@ -63,17 +63,15 @@ const displayPosts =
   description={`Expert landscaping tips and inspiration from ${client.name}.`}
 >
   <!-- Cinematic Hero Section -->
-  <section class="blog-hero">
+  <section class="hero-section" style={`background-image: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), url("/images/project1.png");`}>
     <div class="container">
-      <div class="hero-content">
-        <h1>Blog & Tips</h1>
-        <p>Expert advice and landscaping news from {client.name}.</p>
-        <nav class="breadcrumb">
-          <a href="/">Home</a>
-          <span class="sep">></span>
-          <span>Blog</span>
-        </nav>
-      </div>
+      <h1>Blog & Tips</h1>
+      <p>Expert advice and landscaping news from {client.name}.</p>
+      <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep">></span>
+        <span>Blog</span>
+      </nav>
     </div>
   </section>
 
@@ -201,77 +199,6 @@ const displayPosts =
   </section>
 
   <style define:vars={{ primary }}>
-    .blog-hero {
-      position: relative;
-      height: 50vh;
-      min-height: 450px;
-      display: flex;
-      align-items: center;
-      background-image:
-        linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
-        url("/images/project1.png");
-      background-size: cover;
-      background-position: center;
-      color: #fff;
-      padding-top: 80px;
-    }
-
-    .hero-content {
-      max-width: 800px;
-    }
-
-    .hero-badge {
-      display: inline-block;
-      padding: 0.5rem 1rem;
-      background: rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 5px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 0.15em;
-      margin-bottom: 1.5rem;
-    }
-
-    .hero-content h1 {
-      font-size: clamp(3rem, 7vw, 4.5rem);
-      font-weight: 900;
-      line-height: 1.1;
-      margin-bottom: 1.5rem;
-      letter-spacing: -0.03em;
-    }
-
-    .hero-content p {
-      font-size: 1.25rem;
-      color: rgba(255, 255, 255, 0.9);
-      margin-bottom: 2.5rem;
-      max-width: 600px;
-    }
-
-    .breadcrumb {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-weight: 700;
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-
-    .breadcrumb a {
-      color: #fff;
-      text-decoration: none;
-      transition: color 0.3s ease;
-    }
-
-    .breadcrumb a:hover {
-      color: var(--primary);
-    }
-
-    .breadcrumb .sep {
-      opacity: 0.5;
-    }
-
     /* Blog Grid */
     .blog-grid-section {
       padding: 8rem 0;

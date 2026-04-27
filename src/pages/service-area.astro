@@ -6,10 +6,15 @@ const primary = client.primaryColor || '#2d5a3d'
 
 <Layout title="Service Areas" description={`${client.name} serves ${client.serviceArea?.join(', ')}.`}>
 
-  <section style={`padding:4rem 1.5rem;background:${primary}12;text-align:center`}>
-    <div style="max-width:1200px;margin:0 auto">
-      <h1 style="font-size:2.5rem;font-weight:800;margin-bottom:1rem">Areas We Serve</h1>
-      <p style="color:#6b7280;font-size:1.05rem">Professional {client.industry} services throughout the region.</p>
+  <section class="hero-section" style={`background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/images/cta_bg.png');`}>
+    <div class="container">
+      <h1>Areas We Serve</h1>
+      <p>Professional {client.industry} services throughout the region.</p>
+      <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep">></span>
+        <span>Service Areas</span>
+      </nav>
     </div>
   </section>
 

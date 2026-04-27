@@ -90,18 +90,16 @@ if(service.slug.includes('leaf') || service.slug.includes('cleanup')) specificIm
 
 <Layout title={`${service.title} - Service Details`} description={details.intro}>
   <!-- Hero Section -->
-  <section class="service-hero">
+  <section class="hero-section" style={`background-image: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), url('/images/services_hero.png');`}>
     <div class="container">
-      <div class="hero-content">
-        <h1>Service Details</h1>
-        <nav class="breadcrumb">
-          <a href="/">Home</a>
-          <span class="sep">></span>
-          <a href="/services">Our Services</a>
-          <span class="sep">></span>
-          <span>Service Details</span>
-        </nav>
-      </div>
+      <h1>Service Details</h1>
+      <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep">></span>
+        <a href="/services">Our Services</a>
+        <span class="sep">></span>
+        <span>Service Details</span>
+      </nav>
     </div>
   </section>
 
@@ -203,43 +201,6 @@ if(service.slug.includes('leaf') || service.slug.includes('cleanup')) specificIm
   </section>
 
   <style define:vars={{ primary }}>
-    .service-hero {
-      position: relative;
-      height: 40vh;
-      min-height: 350px;
-      display: flex;
-      align-items: center;
-      background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('/images/services_hero.png');
-      background-size: cover;
-      background-position: center;
-      color: #fff;
-      padding-top: 80px;
-      text-align: center;
-    }
-    .hero-content {
-      max-width: 800px;
-      margin: 0 auto;
-    }
-    .hero-content h1 {
-      font-size: clamp(2.5rem, 6vw, 4rem);
-      font-weight: 900;
-      margin-bottom: 1rem;
-      letter-spacing: -0.02em;
-    }
-    .breadcrumb {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      font-weight: 700;
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .breadcrumb a { color: #fff; text-decoration: none; opacity: 0.8; }
-    .breadcrumb a:hover { opacity: 1; }
-    .breadcrumb .sep { opacity: 0.5; }
-
     .service-details-section {
       padding: 6rem 1.5rem;
       background: #fff;
